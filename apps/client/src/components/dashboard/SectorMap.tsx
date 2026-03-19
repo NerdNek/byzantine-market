@@ -1,6 +1,5 @@
 /**
  * SectorMap component — PixiJS canvas rendering the agent grid world.
- * Uses PixiJS v7 for performant 2D rendering of agents and sectors.
  * @module components/dashboard/SectorMap
  */
 
@@ -9,7 +8,6 @@ import { useAgents } from '../../hooks/useGameState';
 
 /**
  * Canvas-based sector map showing agent positions and behaviors.
- * Will be wired to PixiJS renderer in implementation phase.
  * @returns Sector map canvas container
  */
 export function SectorMap(): JSX.Element {
@@ -17,11 +15,9 @@ export function SectorMap(): JSX.Element {
   const agents = useAgents();
 
   useEffect(() => {
-    // TODO: Initialize PixiJS Application and render agents
-    // This will be implemented in the rendering task
     const container = containerRef.current;
     if (!container) return;
-
+    // TODO: Initialize PixiJS Application and render agents
     return (): void => {
       // TODO: Cleanup PixiJS application
     };
@@ -31,10 +27,10 @@ export function SectorMap(): JSX.Element {
     <div
       id="sector-map"
       ref={containerRef}
-      className="w-full h-full min-h-[400px] bg-bg-base grid-background terminal-border relative"
+      className="w-full h-full min-h-[400px] grid-background terminal-border relative"
+      style={{ background: 'var(--bg-base)' }}
     >
-      {/* PixiJS canvas will be mounted here */}
-      <div className="absolute top-2 left-3 text-xs text-text-dim">
+      <div className="absolute top-2 left-3 text-xs" style={{ color: 'var(--text-dim)' }}>
         SECTOR_MAP // {agents.length} AGENTS ACTIVE
       </div>
     </div>

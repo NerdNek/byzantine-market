@@ -1,9 +1,14 @@
 /**
- * ScanlineOverlay component — renders CRT scanline and vignette effects.
- * These overlays sit above all content but pass through pointer events.
+ * ScanlineOverlay — renders CRT scanline and vignette effects.
+ * These overlays sit as top-level siblings, not wrapping content.
  * @module components/layout/ScanlineOverlay
  */
 
+/**
+ * Fixed CRT scanline + vignette overlays.
+ * pointer-events: none so they don't block interaction.
+ * @returns Two fixed overlay divs
+ */
 export function ScanlineOverlay(): JSX.Element {
   return (
     <>

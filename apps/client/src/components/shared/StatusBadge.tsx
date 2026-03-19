@@ -1,21 +1,21 @@
 /**
- * StatusBadge component — colored badge for severity/status indicators.
+ * StatusBadge component — colored badge for severity indicators.
  * @module components/shared/StatusBadge
  */
 
-import type { IntelSeverity } from '../../types';
+import type { LogEvent } from '@byzantine-market/shared/src/types';
 
 interface StatusBadgeProps {
-  readonly severity: IntelSeverity;
+  readonly severity: LogEvent['severity'];
   readonly label?: string;
 }
 
 /** Background color mapping for severity levels */
-const SEVERITY_STYLES: Record<IntelSeverity, string> = {
-  INFO: 'bg-bg-surface-high text-text-secondary',
-  WARNING: 'bg-amber/20 text-amber',
-  CRITICAL: 'bg-error-container/30 text-error-text',
-  EMERGENCY: 'bg-error-container text-error-text',
+const SEVERITY_STYLES: Record<LogEvent['severity'], string> = {
+  info: 'bg-bg-surface-high text-text-secondary',
+  warn: 'text-amber',
+  danger: 'text-error-text',
+  good: 'text-green',
 } as const;
 
 /**
@@ -25,10 +25,8 @@ const SEVERITY_STYLES: Record<IntelSeverity, string> = {
  */
 export function StatusBadge({ severity, label }: StatusBadgeProps): JSX.Element {
   return (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 text-xs font-mono ${SEVERITY_STYLES[severity]}`}
-    >
-      {label ?? severity}
+    <span className={`inline-flex items-center px-2 py-0.5 text-xs font-mono ${SEVERITY_STYLES[severity]}`}>
+      {label ?? severity.toUpperCase()}
     </span>
   );
 }

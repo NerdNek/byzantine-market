@@ -5,55 +5,50 @@
  */
 
 import { useGameStore } from '../stores/gameStore';
-import type {
-  GamePhase,
-  AgentState,
-  MarketPrices,
-  EconomicControls,
-  IntelEvent,
-} from '../types';
+import type { GameState, PlayerPolicy, Agent, MarketPrice } from '@byzantine-market/shared/src/types';
 import type { ConnectionStatus } from '../types';
 
-/** Game state selectors for optimized re-renders */
-export function useGamePhase(): GamePhase {
-  return useGameStore((state) => state.phase);
+/** Full game state (nullable) */
+export function useGameState(): GameState | null {
+  return useGameStore((s) => s.gameState);
 }
 
-export function useAgents(): readonly AgentState[] {
-  return useGameStore((state) => state.agents);
+/** Current agents list */
+export function useAgents(): Agent[] {
+  return useGameStore((s) => s.gameState?.agents ?? []);
 }
 
-export function useMarketPrices(): MarketPrices {
-  return useGameStore((state) => state.marketPrices);
+/** Current market prices */
+export function useMarketPrices(): MarketPrice[] {
+  return useGameStore((s) => s.gameState?.prices ?? []);
 }
 
-export function useControls(): EconomicControls {
-  return useGameStore((state) => state.controls);
+/** Current player policy */
+export function usePolicy(): PlayerPolicy | null {
+  return useGameStore((s) => s.gameState?.policy ?? null);
 }
 
-export function useGDP(): { gdp: number; gdpTarget: number } {
-  return useGameStore((state) => ({
-    gdp: state.gdp,
-    gdpTarget: state.gdpTarget,
-  }));
+/** GDP value */
+export function useGDP(): number {
+  return useGameStore((s) => s.gameState?.gdp ?? 0);
 }
 
+/** Revolt pressure (0–100) */
 export function useRevoltPressure(): number {
-  return useGameStore((state) => state.revoltPressure);
+  return useGameStore((s) => s.gameState?.revoltPressure ?? 0);
 }
 
-export function useTreasury(): number {
-  return useGameStore((state) => state.treasury);
-}
-
-export function useEvents(): readonly IntelEvent[] {
-  return useGameStore((state) => state.events);
-}
-
-export function useConnectionStatus(): ConnectionStatus {
-  return useGameStore((state) => state.connectionStatus);
-}
-
+/** Current tick */
 export function useTick(): number {
-  return useGameStore((state) => state.tick);
+  return useGameStore((s) => s.gameState?.tick ?? 0);
+}
+
+/** Game status */
+export function useGameStatus(): GameState['status'] | null {
+  return useGameStore((s) => s.gameState?.status ?? null);
+}
+
+/** WebSocket connection status */
+export function useConnectionStatus(): ConnectionStatus {
+  return useGameStore((s) => s.connectionStatus);
 }

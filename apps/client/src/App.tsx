@@ -1,6 +1,6 @@
 /**
  * Root App component for Byzantine Market.
- * Provides the router context for the entire application.
+ * RouterProvider only — no other wrappers.
  * @module App
  */
 
@@ -9,7 +9,7 @@ import { router } from './router';
 
 /**
  * Root application component.
- * @returns Application with router provider
+ * @returns RouterProvider wrapping the app
  */
 export function App(): JSX.Element {
   return <RouterProvider router={router} />;

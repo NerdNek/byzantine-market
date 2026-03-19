@@ -4,107 +4,90 @@
  */
 
 /** Resource types available in the game world */
-export type ResourceType = 'WOOD' | 'IRON' | 'DATA';
+export type ResourceType = 'wood' | 'iron' | 'data';
 
-/** Agent behavioral states */
-export type AgentBehavior = 'COMPLIANT' | 'HOARDING' | 'EVADING' | 'BLACK_MARKET';
+/** Agent behavioral archetypes driven by Q-learning */
+export type AgentBehavior = 'harvester' | 'trader' | 'hoarder' | 'smuggler';
 
-/** Game simulation states */
-export type GamePhase = 'IDLE' | 'RUNNING' | 'PAUSED' | 'COMPLETED' | 'REVOLT';
-
-/** Severity levels for intel feed events */
-export type IntelSeverity = 'INFO' | 'WARNING' | 'CRITICAL' | 'EMERGENCY';
-
-/** Coordinates on the sector map grid */
-export interface GridPosition {
+/** 2D position on the sector grid */
+export interface Position {
   readonly x: number;
   readonly y: number;
 }
 
-/** Resource quantities held by an agent or in a sector */
-export interface ResourceBundle {
-  readonly wood: number;
-  readonly iron: number;
-  readonly data: number;
-}
-
 /** An autonomous RL agent in the simulation */
-export interface AgentState {
+export interface Agent {
   readonly id: string;
-  readonly position: GridPosition;
-  readonly resources: ResourceBundle;
-  readonly energy: number;
-  readonly behavior: AgentBehavior;
-  readonly taxCompliance: number;
-  readonly wealth: number;
+  readonly type: AgentBehavior;
+  readonly position: Position;
+  readonly target: Position;
+  readonly power: number;
+  readonly inventory: Record<ResourceType, number>;
+  readonly qTableKey: string;
+  readonly ticksAlive: number;
 }
 
-/** Market prices for each resource */
-export interface MarketPrices {
-  readonly wood: number;
-  readonly iron: number;
-  readonly data: number;
+/** A harvestable resource node on the grid */
+export interface ResourceNode {
+  readonly id: string;
+  readonly position: Position;
+  readonly type: ResourceType;
+  readonly depleted: boolean;
 }
 
-/** Player-controlled economic levers */
-export interface EconomicControls {
+/** Market price snapshot for a single resource */
+export interface MarketPrice {
+  readonly resource: ResourceType;
+  readonly price: number;
+  readonly volume: number;
+  readonly tick: number;
+}
+
+/** Player-controlled economic policy levers */
+export interface PlayerPolicy {
   readonly taxRate: number;
   readonly interestRate: number;
-  readonly woodScarcity: number;
-  readonly ironScarcity: number;
-  readonly dataScarcity: number;
+  readonly scarcity: number;
+  readonly patrolActive: boolean;
+  readonly lockdownActive: boolean;
 }
 
-/** A single intel event entry */
-export interface IntelEvent {
-  readonly id: string;
-  readonly timestamp: number;
-  readonly severity: IntelSeverity;
-  readonly message: string;
-  readonly agentId?: string;
-  readonly sector?: GridPosition;
-}
-
-/** Full game state snapshot sent via WebSocket */
-export interface GameStateSnapshot {
+/** Full game state snapshot */
+export interface GameState {
   readonly tick: number;
-  readonly phase: GamePhase;
-  readonly agents: readonly AgentState[];
-  readonly marketPrices: MarketPrices;
-  readonly controls: EconomicControls;
   readonly gdp: number;
-  readonly gdpTarget: number;
   readonly revoltPressure: number;
-  readonly treasury: number;
-  readonly events: readonly IntelEvent[];
+  readonly agents: Agent[];
+  readonly prices: MarketPrice[];
+  readonly blackMarketActive: boolean;
+  readonly blackMarketZone: Position | null;
+  readonly policy: PlayerPolicy;
+  readonly status: 'playing' | 'won' | 'lost';
 }
+
+/** A single event in the intel feed log */
+export interface LogEvent {
+  readonly tick: number;
+  readonly message: string;
+  readonly severity: 'info' | 'warn' | 'danger' | 'good';
+}
+
+/** Scenario classification levels */
+export type ScenarioClassification = 'STABLE' | 'CRITICAL' | 'LOCKED';
 
 /** Scenario configuration for mission briefings */
-export interface ScenarioConfig {
+export interface Scenario {
   readonly id: string;
-  readonly codename: string;
-  readonly classification: 'CLASSIFIED' | 'TOP_SECRET' | 'EYES_ONLY';
-  readonly briefing: string;
-  readonly objectives: readonly string[];
-  readonly difficulty: number;
-  readonly gdpTarget: number;
-  readonly initialAgentCount: number;
-  readonly initialControls: EconomicControls;
+  readonly name: string;
+  readonly fileId: string;
+  readonly classification: ScenarioClassification;
+  readonly description: string;
+  readonly initialPolicy: PlayerPolicy;
 }
 
-/** WebSocket message types */
-export type WSMessageType =
-  | 'STATE_UPDATE'
-  | 'CONTROL_CHANGE'
-  | 'SCENARIO_START'
-  | 'SCENARIO_END'
-  | 'EMERGENCY_LOCKDOWN'
-  | 'BAILOUT'
-  | 'AGENT_ALERT';
-
-/** WebSocket message envelope */
-export interface WSMessage<T = unknown> {
-  readonly type: WSMessageType;
-  readonly payload: T;
-  readonly timestamp: number;
-}
+/** Discriminated union for WebSocket messages */
+export type WsMessageType =
+  | { readonly type: 'state_update'; readonly payload: GameState }
+  | { readonly type: 'policy_update'; readonly payload: PlayerPolicy }
+  | { readonly type: 'log_event'; readonly payload: LogEvent }
+  | { readonly type: 'game_over'; readonly payload: { readonly status: 'won' | 'lost'; readonly finalGdp: number } };

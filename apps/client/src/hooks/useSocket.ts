@@ -5,24 +5,28 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useGameStore } from '../stores/gameStore';
-import type { WSMessage, GameStateSnapshot } from '../types';
-import { WS_RECONNECT_DELAY_MS, WS_MAX_RECONNECT_ATTEMPTS } from '@byzantine-market/shared/src/constants';
+import type { WsMessageType, GameState } from '@byzantine-market/shared/src/types';
 
-/** WebSocket endpoint relative to current host */
+/** WebSocket endpoint */
 const WS_URL = `ws://${window.location.hostname}:3001/ws`;
 
+/** Reconnect delay in ms */
+const RECONNECT_DELAY = 2000;
+
+/** Max reconnect attempts */
+const MAX_RECONNECTS = 10;
+
 /**
- * Hook that manages the WebSocket connection lifecycle.
- * Automatically reconnects on disconnect with exponential backoff.
- * @returns Object with send function and connection status
+ * Manages WebSocket lifecycle with auto-reconnect.
+ * @returns send function to push messages to the server
  */
 export function useSocket(): {
-  send: (message: WSMessage) => void;
+  send: (message: WsMessageType) => void;
 } {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectCountRef = useRef<number>(0);
-  const setConnectionStatus = useGameStore((state) => state.setConnectionStatus);
-  const applySnapshot = useGameStore((state) => state.applySnapshot);
+  const setConnectionStatus = useGameStore((s) => s.setConnectionStatus);
+  const setGameState = useGameStore((s) => s.setGameState);
 
   const connect = useCallback((): void => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
@@ -36,17 +40,17 @@ export function useSocket(): {
     };
 
     ws.onmessage = (event: MessageEvent): void => {
-      const message = JSON.parse(String(event.data)) as WSMessage;
-      if (message.type === 'STATE_UPDATE') {
-        applySnapshot(message.payload as GameStateSnapshot);
+      const message = JSON.parse(String(event.data)) as WsMessageType;
+      if (message.type === 'state_update') {
+        setGameState(message.payload as GameState);
       }
     };
 
     ws.onclose = (): void => {
       setConnectionStatus('DISCONNECTED');
-      if (reconnectCountRef.current < WS_MAX_RECONNECT_ATTEMPTS) {
+      if (reconnectCountRef.current < MAX_RECONNECTS) {
         reconnectCountRef.current += 1;
-        setTimeout(connect, WS_RECONNECT_DELAY_MS);
+        setTimeout(connect, RECONNECT_DELAY);
       }
     };
 
@@ -55,7 +59,7 @@ export function useSocket(): {
     };
 
     wsRef.current = ws;
-  }, [setConnectionStatus, applySnapshot]);
+  }, [setConnectionStatus, setGameState]);
 
   useEffect(() => {
     connect();
@@ -64,7 +68,7 @@ export function useSocket(): {
     };
   }, [connect]);
 
-  const send = useCallback((message: WSMessage): void => {
+  const send = useCallback((message: WsMessageType): void => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify(message));
     }

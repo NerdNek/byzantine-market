@@ -3,27 +3,13 @@
  * @module constants
  */
 
+export { GRID, GDP_WIN_TARGET, REVOLT_LOSE_THRESHOLD, MAX_AGENTS, TAX, INTEREST, SCARCITY_LABELS, SCENARIOS } from '@byzantine-market/shared/src/constants';
+
 /** Navigation route paths */
 export const ROUTES = {
   DASHBOARD: '/dashboard',
   INTEL: '/intel',
   SCENARIOS: '/scenarios',
-} as const;
-
-/** Navigation items displayed in the sidebar */
-export const NAV_ITEMS = [
-  { label: 'COCKPIT', path: ROUTES.DASHBOARD, icon: '◈' },
-  { label: 'CTRL_PANEL', path: ROUTES.INTEL, icon: '◆' },
-  { label: 'SCENARIO_SEL', path: ROUTES.SCENARIOS, icon: '◇' },
-] as const;
-
-/** Slider configuration ranges */
-export const SLIDER_CONFIG = {
-  TAX_RATE: { min: 0, max: 100, step: 1, label: 'TAX_RATE' },
-  INTEREST_RATE: { min: 0, max: 50, step: 0.5, label: 'INTEREST_RATE' },
-  WOOD_SCARCITY: { min: 0, max: 100, step: 1, label: 'WOOD_SCARCITY' },
-  IRON_SCARCITY: { min: 0, max: 100, step: 1, label: 'IRON_SCARCITY' },
-  DATA_SCARCITY: { min: 0, max: 100, step: 1, label: 'DATA_SCARCITY' },
 } as const;
 
 /** System override button configurations */
@@ -39,10 +25,10 @@ export const CANVAS = {
   AGENT_RADIUS: 4,
   GRID_LINE_ALPHA: 0.1,
   AGENT_COLORS: {
-    COMPLIANT: 0x33ff33,
-    HOARDING: 0xfdaf00,
-    EVADING: 0xff6b6b,
-    BLACK_MARKET: 0x9000eb,
+    harvester: 0x33ff33,
+    trader: 0xfdaf00,
+    hoarder: 0xff6b6b,
+    smuggler: 0x9000eb,
   },
 } as const;
 
