@@ -1,6 +1,6 @@
 /**
  * DashboardView — main surveillance cockpit screen (/dashboard).
- * Left: Sector Map (col-span-8). Right: Market Chart + Tactical Controls (col-span-4).
+ * Grid layout: SectorMap col-span-8, MarketChart + TacticalControls col-span-4.
  * @module views/DashboardView
  */
 
@@ -14,18 +14,20 @@ import { TacticalControls } from '../components/dashboard/TacticalControls';
  */
 export function DashboardView(): JSX.Element {
   return (
-    <div id="dashboard-view" className="h-full p-3">
-      <div className="grid grid-cols-12 gap-3 h-full">
-        {/* Sector Map — col-span-8 */}
-        <div className="col-span-12 lg:col-span-8">
-          <SectorMap />
-        </div>
+    <div
+      id="dashboard-view"
+      className="grid grid-cols-12 gap-4 p-4"
+      style={{ height: 'calc(100vh - var(--topbar-height))' }}
+    >
+      {/* Sector Map — col-span-8 */}
+      <div className="col-span-12 lg:col-span-8 min-h-0">
+        <SectorMap />
+      </div>
 
-        {/* Right Panel — col-span-4 */}
-        <div className="col-span-12 lg:col-span-4 flex flex-col gap-3">
-          <MarketChart />
-          <TacticalControls />
-        </div>
+      {/* Right Column — col-span-4 */}
+      <div className="col-span-12 lg:col-span-4 flex flex-col gap-4 min-h-0 overflow-y-auto">
+        <MarketChart />
+        <TacticalControls />
       </div>
     </div>
   );
