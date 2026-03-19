@@ -124,3 +124,71 @@
     transform: translate(1px, 1px);
   }
 }
+
+/* ── Fade-Slide-In (Intel Feed Entries) ──────────────────────── */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.feed-entry-enter {
+  animation: fadeSlideIn 150ms ease forwards;
+}
+
+/* ── Custom Range Input (Economic Modulators) ────────────────── */
+input[type="range"].terminal-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    #3c4b36 0px,
+    #3c4b36 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  cursor: pointer;
+  outline: none;
+  margin: 8px 0;
+}
+
+input[type="range"].terminal-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #fdaf00;
+  border: none;
+  border-radius: 0;
+  margin-top: -5px;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(253, 175, 0, 0.4);
+}
+
+input[type="range"].terminal-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: #fdaf00;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(253, 175, 0, 0.4);
+}
+
+input[type="range"].terminal-slider.critical::-webkit-slider-thumb {
+  background: var(--color-error-container);
+  box-shadow: 0 0 6px rgba(147, 0, 10, 0.4);
+}
+
+input[type="range"].terminal-slider.critical::-moz-range-thumb {
+  background: var(--color-error-container);
+  box-shadow: 0 0 6px rgba(147, 0, 10, 0.4);
+}
+
