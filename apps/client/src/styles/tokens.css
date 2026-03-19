@@ -1,0 +1,56 @@
+/* ═══════════════════════════════════════════════════════════════
+   TERMINAL_PROTOCOL_1987 — Design System Tokens
+   All visual constants live here. NEVER hardcode colors elsewhere.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Backgrounds ────────────────────────────────────────── */
+  --bg-deepest: #0e0e0e;
+  --bg-base: #131313;
+  --bg-surface-low: #1c1b1b;
+  --bg-surface: #201f1f;
+  --bg-surface-high: #2a2a2a;
+  --bg-surface-highest: #353534;
+
+  /* ── Brand Colors ───────────────────────────────────────── */
+  --color-green: #33ff33;
+  --color-green-dim: #00e61b;
+  --color-green-bright: #76ff65;
+  --color-amber: #fdaf00;
+  --color-amber-dim: #ffba43;
+  --color-gold: #ffd700;
+
+  /* ── Text ───────────────────────────────────────────────── */
+  --text-primary: #eeffe4;
+  --text-secondary: #baccb1;
+  --text-dim: #85967d;
+  --text-on-green: #003a02;
+  --text-on-amber: #281800;
+
+  /* ── Error / Revolt ─────────────────────────────────────── */
+  --color-error-container: #93000a;
+  --color-error: #690005;
+  --color-error-text: #ffdad6;
+
+  /* ── Borders ────────────────────────────────────────────── */
+  --border-primary: #3c4b36;
+  --border-secondary: #85967d;
+
+  /* ── Purple (Black Market) ──────────────────────────────── */
+  --color-bm-bg: rgba(144, 0, 235, 0.05);
+  --color-bm-border: rgba(144, 0, 235, 0.3);
+  --color-bm-text: #9000eb;
+
+  /* ── Typography ─────────────────────────────────────────── */
+  --font-terminal: 'Space Grotesk', monospace;
+  --font-mono: 'Space Mono', monospace;
+
+  /* ── Layout ─────────────────────────────────────────────── */
+  --topbar-height: 2.5rem;
+  --sidebar-width: 12rem;
+
+  /* ── Misc ───────────────────────────────────────────────── */
+  --glow-radius: 5px;
+  --scanline-size: 2px;
+  --grid-cell-size: 40px;
+}

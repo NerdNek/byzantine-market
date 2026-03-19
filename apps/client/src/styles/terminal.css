@@ -1,0 +1,126 @@
+/* ═══════════════════════════════════════════════════════════════
+   TERMINAL_PROTOCOL_1987 — CRT Effects & Terminal Classes
+   Reusable utility classes for the surveillance console aesthetic.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Scanline Overlay ─────────────────────────────────────────── */
+.scanline-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent var(--scanline-size),
+    rgba(0, 0, 0, 0.15) var(--scanline-size),
+    rgba(0, 0, 0, 0.15) calc(var(--scanline-size) * 2)
+  );
+}
+
+/* ── CRT Vignette ─────────────────────────────────────────────── */
+.crt-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 101;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 60%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+}
+
+/* ── Phosphor Glow ────────────────────────────────────────────── */
+.phosphor-glow {
+  text-shadow: 0 0 var(--glow-radius) currentColor;
+}
+
+/* ── Flicker on Hover ─────────────────────────────────────────── */
+.flicker-hover:hover {
+  animation: flicker 0.1s steps(4) infinite;
+}
+
+@keyframes flicker {
+  0% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.9;
+  }
+}
+
+/* ── Cursor Blink ─────────────────────────────────────────────── */
+.cursor-blink {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: currentColor;
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ── Grid Background (Sector Map) ─────────────────────────────── */
+.grid-background {
+  background-image:
+    linear-gradient(
+      to right,
+      rgba(133, 150, 125, 0.1) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(133, 150, 125, 0.1) 1px,
+      transparent 1px
+    );
+  background-size: var(--grid-cell-size) var(--grid-cell-size);
+}
+
+/* ── Terminal Border ──────────────────────────────────────────── */
+.terminal-border {
+  border: 1px solid rgba(60, 75, 54, 0.15);
+}
+
+/* ── Global Typography ────────────────────────────────────────── */
+.terminal-text {
+  font-family: var(--font-terminal);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.terminal-mono {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Glitch Animation (for alerts) ────────────────────────────── */
+.glitch-text {
+  animation: glitch 2s steps(3) infinite;
+}
+
+@keyframes glitch {
+  0%, 90%, 100% {
+    transform: translate(0);
+  }
+  92% {
+    transform: translate(-2px, 1px);
+  }
+  94% {
+    transform: translate(2px, -1px);
+  }
+  96% {
+    transform: translate(-1px, -1px);
+  }
+  98% {
+    transform: translate(1px, 1px);
+  }
+}

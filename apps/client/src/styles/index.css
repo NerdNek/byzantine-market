@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════════════════
+   TERMINAL_PROTOCOL_1987 — Master Stylesheet
+   Import order: tokens → terminal effects → Tailwind layers
+   ═══════════════════════════════════════════════════════════════ */
+
+@import './tokens.css';
+@import './terminal.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base Resets ──────────────────────────────────────────────── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    font-family: var(--font-terminal);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    background-color: var(--bg-deepest);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Remove all border-radius by default */
+  *:not([class*="rounded-full"]) {
+    border-radius: 0;
+  }
+
+  /* Scrollbar styling for terminal aesthetic */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-base);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-primary);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-secondary);
+  }
+}
