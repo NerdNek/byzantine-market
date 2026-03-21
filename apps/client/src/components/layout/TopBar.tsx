@@ -1,44 +1,28 @@
 /**
- * TopBar — fixed navigation bar at the top of all screens.
- * Displays logo, stat pills (GDP, TAX, AGENTS, REVOLT, TICK),
- * and Material Symbols icon buttons.
+ * TopBar — live game stats with mini progress bars and status badge.
  * @module components/layout/TopBar
  */
 
-import type { GameState } from '@byzantine-market/shared/src/types';
-import { GDP_WIN_TARGET, REVOLT_LOSE_THRESHOLD } from '@byzantine-market/shared/src/constants';
-
-interface TopBarProps {
-  readonly gameState: GameState | null;
-}
-
-/** Inline mini progress bar for stat pills */
-function MiniBar({ value, max, color }: { value: number; max: number; color: string }): JSX.Element {
-  const pct = Math.min((value / max) * 100, 100);
-  return (
-    <span
-      className="inline-block w-12 h-1.5 rounded-full ml-1 align-middle"
-      style={{ background: 'var(--bg-surface-high)' }}
-    >
-      <span
-        className="block h-full rounded-full"
-        style={{ width: `${pct}%`, background: color }}
-      />
-    </span>
-  );
-}
+import { useGameState } from '../../hooks/useGameState';
+import { selectRevoltColor, selectGdpPercent, selectStatusLabel } from '../../stores/gameStore';
 
 /**
- * Fixed top bar with logo, stat pills, and icon buttons.
- * @param props - TopBar props with nullable game state
+ * Top bar with live stat pills and status badge.
  * @returns TopBar element
  */
-export function TopBar({ gameState }: TopBarProps): JSX.Element {
-  const tick = gameState?.tick ?? 0;
+export function TopBar(): JSX.Element {
+  const { gameState, localPolicy, totalAgents, connectionStatus } = useGameState();
+
   const gdp = gameState?.gdp ?? 0;
-  const taxRate = gameState?.policy.taxRate ?? 0;
-  const agentCount = gameState?.agents.length ?? 0;
-  const revolt = gameState?.revoltPressure ?? 0;
+  const revoltPressure = gameState?.revoltPressure ?? 0;
+  const tick = gameState?.tick ?? 0;
+
+  const gdpPercent = selectGdpPercent(gdp);
+  const revoltColor = selectRevoltColor(revoltPressure);
+  const statusLabel = selectStatusLabel(gameState);
+
+  const isWin = statusLabel === 'YOU WIN';
+  const isImminent = statusLabel === 'REVOLUTION IMMINENT';
 
   return (
     <header
@@ -47,94 +31,128 @@ export function TopBar({ gameState }: TopBarProps): JSX.Element {
       style={{
         height: 'var(--topbar-height)',
         background: 'var(--bg-base)',
-        borderBottom: '1px solid rgba(60,75,54,0.2)',
-        boxShadow: '0 0 5px rgba(51,255,51,0.4)',
+        borderBottom: '1px solid rgba(60,75,54,0.15)',
       }}
     >
       {/* Logo */}
-      <span
-        className="phosphor-glow font-bold tracking-widest whitespace-nowrap"
-        style={{ color: 'var(--color-green)', fontSize: '1.125rem' }}
+      <div
+        className="font-black tracking-widest phosphor-glow shrink-0"
+        style={{ fontSize: '0.875rem', color: 'var(--color-green)' }}
       >
         TERMINAL_PROTOCOL_1987
-      </span>
+      </div>
 
-      {/* Stat Pills — hidden on mobile */}
-      <nav className="hidden md:flex items-center gap-1 font-mono tracking-tighter" style={{ fontSize: '0.6875rem' }}>
+      {/* Stat Pills */}
+      <div className="hidden md:flex items-center gap-6">
         {/* GDP */}
-        <button
-          type="button"
-          className="flex items-center gap-1 px-2 py-1 border-b-2 uppercase transition-colors hover:bg-green hover:text-bg-base"
-          style={{ borderColor: 'var(--color-green)', color: 'var(--text-primary)' }}
-        >
-          <span style={{ color: 'var(--text-dim)' }}>GDP</span>
-          <span className="phosphor-glow" style={{ color: 'var(--color-green)' }}>{gdp.toLocaleString()}</span>
-          <MiniBar value={gdp} max={GDP_WIN_TARGET} color="var(--color-green)" />
-        </button>
+        <StatPill
+          label="GDP"
+          value={`₿${gdp.toLocaleString()}`}
+          barPercent={gdpPercent}
+          barColor="var(--color-amber)"
+          valueColor="var(--color-green)"
+        />
 
         {/* TAX */}
-        <button
-          type="button"
-          className="flex items-center gap-1 px-2 py-1 uppercase transition-colors hover:bg-green hover:text-bg-base"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          <span style={{ color: 'var(--text-dim)' }}>TAX</span>
-          <span className="phosphor-glow" style={{ color: 'var(--color-amber)' }}>{taxRate}%</span>
-        </button>
+        <StatPill
+          label="TAX"
+          value={`${localPolicy.taxRate}%`}
+          valueColor="var(--color-amber)"
+        />
 
         {/* AGENTS */}
-        <button
-          type="button"
-          className="flex items-center gap-1 px-2 py-1 uppercase transition-colors hover:bg-green hover:text-bg-base"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          <span style={{ color: 'var(--text-dim)' }}>AGENTS</span>
-          <span className="phosphor-glow" style={{ color: 'var(--color-green)' }}>{agentCount}</span>
-        </button>
+        <StatPill
+          label="AGENTS"
+          value={String(totalAgents)}
+          valueColor="var(--text-primary)"
+        />
 
         {/* REVOLT */}
-        <button
-          type="button"
-          className="flex items-center gap-1 px-2 py-1 uppercase transition-colors hover:bg-green hover:text-bg-base"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          <span style={{ color: 'var(--text-dim)' }}>REVOLT</span>
-          <span
-            className="phosphor-glow"
-            style={{ color: revolt > 75 ? 'var(--color-error-text)' : revolt > 50 ? 'var(--color-amber)' : 'var(--color-green)' }}
-          >
-            {revolt.toFixed(1)}%
-          </span>
-          <MiniBar
-            value={revolt}
-            max={REVOLT_LOSE_THRESHOLD}
-            color={revolt > 75 ? 'var(--color-error-container)' : revolt > 50 ? 'var(--color-amber)' : 'var(--color-green)'}
-          />
-        </button>
+        <StatPill
+          label="REVOLT"
+          value={`${revoltPressure.toFixed(1)}%`}
+          barPercent={revoltPressure}
+          barColor={revoltColor}
+          valueColor={revoltColor}
+        />
 
         {/* TICK */}
-        <button
-          type="button"
-          className="flex items-center gap-1 px-2 py-1 uppercase transition-colors hover:bg-green hover:text-bg-base"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          <span style={{ color: 'var(--text-dim)' }}>TICK</span>
-          <span className="phosphor-glow" style={{ color: 'var(--color-green)' }}>{tick}</span>
-        </button>
-      </nav>
+        <StatPill
+          label="TICK"
+          value={String(tick)}
+          valueColor="var(--text-primary)"
+        />
+      </div>
 
-      {/* Icon Buttons */}
+      {/* Right: Status + Icons */}
       <div className="flex items-center gap-3">
-        <button type="button" className="flicker-hover" style={{ color: 'var(--color-green)' }} aria-label="Security">
-          <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>security</span>
-        </button>
-        <button type="button" className="flicker-hover" style={{ color: 'var(--color-green)' }} aria-label="Monitoring">
-          <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>monitoring</span>
-        </button>
-        <button type="button" className="flicker-hover" style={{ color: 'var(--color-green)' }} aria-label="Stats">
-          <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>query_stats</span>
-        </button>
+        {/* Status badge */}
+        <span
+          className={`font-bold uppercase tracking-wider ${isImminent ? 'animate-pulse' : ''}`}
+          style={{
+            fontSize: '0.6rem',
+            color: isWin ? '#ffd700' : revoltColor,
+          }}
+        >
+          {statusLabel}
+        </span>
+
+        {/* Connection indicator */}
+        <span
+          className="w-2 h-2 rounded-full"
+          style={{
+            background: connectionStatus === 'connected' ? 'var(--color-green)'
+              : connectionStatus === 'connecting' ? 'var(--color-amber)'
+              : 'var(--color-error-container)',
+          }}
+          title={connectionStatus.toUpperCase()}
+        />
+
+        {/* Icon buttons */}
+        <span className="material-symbols-outlined cursor-pointer hidden md:block" style={{ fontSize: '1.125rem', color: 'var(--text-dim)' }}>
+          public
+        </span>
+        <span className="material-symbols-outlined cursor-pointer hidden md:block" style={{ fontSize: '1.125rem', color: 'var(--text-dim)' }}>
+          bar_chart
+        </span>
+        <span className="material-symbols-outlined cursor-pointer hidden md:block" style={{ fontSize: '1.125rem', color: 'var(--text-dim)' }}>
+          search
+        </span>
       </div>
     </header>
+  );
+}
+
+/** Individual stat pill with optional mini progress bar */
+function StatPill({
+  label,
+  value,
+  barPercent,
+  barColor,
+  valueColor,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly barPercent?: number;
+  readonly barColor?: string;
+  readonly valueColor: string;
+}): JSX.Element {
+  return (
+    <div className="flex items-center gap-1.5 group cursor-default">
+      <span className="font-bold uppercase" style={{ fontSize: '0.6rem', color: 'var(--text-dim)' }}>
+        {label}
+      </span>
+      <span className="font-bold font-mono phosphor-glow" style={{ fontSize: '0.6875rem', color: valueColor }}>
+        {value}
+      </span>
+      {barPercent !== undefined && barColor && (
+        <div className="w-16 h-1 ml-1" style={{ background: 'var(--bg-surface-high)' }}>
+          <div
+            className="h-full transition-all duration-300"
+            style={{ width: `${Math.min(barPercent, 100)}%`, background: barColor }}
+          />
+        </div>
+      )}
+    </div>
   );
 }

@@ -37,7 +37,7 @@ function buildPath(values: number[], w: number, h: number): string {
  * @returns Market chart panel
  */
 export function MarketChart(): JSX.Element {
-  const gameState = useGameState();
+  const { gameState } = useGameState();
   const prices = gameState?.prices ?? [];
 
   // Extract latest price per resource

@@ -23,7 +23,7 @@ export function AppShell(): JSX.Element {
       <ScanlineOverlay />
 
       {/* Navigation */}
-      <TopBar gameState={null} />
+      <TopBar />
       <SideNav />
 
       {/* Main Content */}

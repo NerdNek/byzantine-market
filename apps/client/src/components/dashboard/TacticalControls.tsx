@@ -75,7 +75,7 @@ function ToggleSwitch({ active, label, onToggle }: {
  */
 export function TacticalControls(): JSX.Element {
   const policy = usePolicy();
-  const updatePolicy = useGameStore((s) => s.updatePolicy);
+  const setPolicy = useGameStore((s) => s.setPolicy);
 
   const taxRate = policy?.taxRate ?? TAX.NOMINAL;
   const interestRate = policy?.interestRate ?? INTEREST.TARGET;
@@ -123,7 +123,7 @@ export function TacticalControls(): JSX.Element {
           min={TAX.MIN}
           max={TAX.MAX}
           step={1}
-          onChange={(v): void => updatePolicy({ taxRate: v })}
+          onChange={(v): void => setPolicy({ taxRate: v })}
           unit="%"
           critical={TAX.CRITICAL}
           ticks={[
@@ -139,7 +139,7 @@ export function TacticalControls(): JSX.Element {
           min={INTEREST.MIN}
           max={INTEREST.MAX}
           step={0.5}
-          onChange={(v): void => updatePolicy({ interestRate: v })}
+          onChange={(v): void => setPolicy({ interestRate: v })}
           unit="%"
           critical={INTEREST.HYPER * 10}
           ticks={[
@@ -155,7 +155,7 @@ export function TacticalControls(): JSX.Element {
           min={0}
           max={SCARCITY_LABELS.length - 1}
           step={1}
-          onChange={(v): void => updatePolicy({ scarcity: v })}
+          onChange={(v): void => setPolicy({ scarcity: v })}
           critical={SCARCITY_LABELS.length - 1}
           formatValue={formatScarcity}
           ticks={SCARCITY_LABELS.map((l, i) => ({ label: l, position: i }))}
@@ -167,12 +167,12 @@ export function TacticalControls(): JSX.Element {
         <ToggleSwitch
           label="PATROL_UNITS"
           active={patrolActive}
-          onToggle={(): void => updatePolicy({ patrolActive: !patrolActive })}
+          onToggle={(): void => setPolicy({ patrolActive: !patrolActive })}
         />
         <ToggleSwitch
           label="BAILOUT_PROTOCOL"
           active={lockdownActive}
-          onToggle={(): void => updatePolicy({ lockdownActive: !lockdownActive })}
+          onToggle={(): void => setPolicy({ lockdownActive: !lockdownActive })}
         />
       </div>
 

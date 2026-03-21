@@ -41,7 +41,7 @@ function taxColor(v: number): string {
  */
 export function EconomicModulators(): JSX.Element {
   const policy = usePolicy();
-  const updatePolicy = useGameStore((s) => s.updatePolicy);
+  const setPolicy = useGameStore((s) => s.setPolicy);
 
   const [taxRate, setTaxRate] = useState(policy?.taxRate ?? TAX.NOMINAL);
   const [interest, setInterest] = useState(policy?.interestRate ?? 25);
@@ -62,10 +62,10 @@ export function EconomicModulators(): JSX.Element {
     (update: Partial<PlayerPolicy>): void => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
-        updatePolicy(update);
+        setPolicy(update);
       }, DEBOUNCE_MS);
     },
-    [updatePolicy],
+    [setPolicy],
   );
 
   const interestDisplay = (interest * 0.075).toFixed(1);

@@ -64,7 +64,7 @@ export const SectorMap = memo(function SectorMap(): JSX.Element {
   const appRef = useRef<Application | null>(null);
   const agentPoolRef = useRef<AgentSprite[]>([]);
   const nodeGfxRef = useRef<Graphics[]>([]);
-  const gameState = useGameState();
+  const { gameState } = useGameState();
 
   /** Convert grid position to pixel coordinates */
   const toPixel = useCallback((pos: Position, tileW: number, tileH: number): { px: number; py: number } => ({

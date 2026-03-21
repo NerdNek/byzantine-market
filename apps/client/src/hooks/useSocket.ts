@@ -1,78 +1,168 @@
 /**
- * WebSocket connection hook for real-time game state updates.
+ * WebSocket connection hook with exponential backoff reconnection.
+ * Dispatches incoming messages to Zustand store.
  * @module hooks/useSocket
  */
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useGameStore } from '../stores/gameStore';
-import type { WsMessageType, GameState } from '@byzantine-market/shared/src/types';
+import type { ConnectionStatus } from '../stores/gameStore';
+import type { WsMessageType, PlayerPolicy } from '@byzantine-market/shared/src/types';
 
-/** WebSocket endpoint */
-const WS_URL = `ws://${window.location.hostname}:3001/ws`;
+/** Default WebSocket URL */
+const DEFAULT_WS_URL = `ws://${window.location.hostname}:3001/ws`;
 
-/** Reconnect delay in ms */
-const RECONNECT_DELAY = 2000;
+/** Read WS URL from env or fallback */
+const WS_URL: string = import.meta.env.VITE_WS_URL ?? DEFAULT_WS_URL;
 
-/** Max reconnect attempts */
-const MAX_RECONNECTS = 10;
+/** Reconnect config */
+const INITIAL_BACKOFF_MS = 1000;
+const MAX_BACKOFF_MS = 30000;
+const BACKOFF_MULTIPLIER = 2;
+
+/** Policy debounce delay */
+const POLICY_DEBOUNCE_MS = 200;
 
 /**
- * Manages WebSocket lifecycle with auto-reconnect.
- * @returns send function to push messages to the server
+ * Manages WebSocket lifecycle with exponential backoff reconnection.
+ * @returns Connection status and sendMessage function
  */
 export function useSocket(): {
-  send: (message: WsMessageType) => void;
+  readonly status: ConnectionStatus;
+  readonly sendMessage: (message: WsMessageType) => void;
 } {
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectCountRef = useRef<number>(0);
-  const setConnectionStatus = useGameStore((s) => s.setConnectionStatus);
-  const setGameState = useGameStore((s) => s.setGameState);
+  const backoffRef = useRef<number>(INITIAL_BACKOFF_MS);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const policyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef<boolean>(true);
 
+  const setConnectionStatus = useGameStore((s) => s.setConnectionStatus);
+  const applyStateUpdate = useGameStore((s) => s.applyStateUpdate);
+  const appendLog = useGameStore((s) => s.appendLog);
+  const connectionStatus = useGameStore((s) => s.connectionStatus);
+
+  /** Connect to WebSocket server */
   const connect = useCallback((): void => {
+    if (!mountedRef.current) return;
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
 
-    setConnectionStatus('CONNECTING');
-    const ws = new WebSocket(WS_URL);
+    try {
+      setConnectionStatus('connecting');
+      const ws = new WebSocket(WS_URL);
 
-    ws.onopen = (): void => {
-      setConnectionStatus('CONNECTED');
-      reconnectCountRef.current = 0;
-    };
+      ws.onopen = (): void => {
+        if (!mountedRef.current) { ws.close(); return; }
+        setConnectionStatus('connected');
+        backoffRef.current = INITIAL_BACKOFF_MS;
 
-    ws.onmessage = (event: MessageEvent): void => {
-      const message = JSON.parse(String(event.data)) as WsMessageType;
-      if (message.type === 'state_update') {
-        setGameState(message.payload as GameState);
-      }
-    };
+        // Send current local policy as initial state
+        const currentPolicy = useGameStore.getState().localPolicy;
+        ws.send(JSON.stringify({
+          type: 'policy_update',
+          payload: currentPolicy,
+        } satisfies WsMessageType));
+      };
 
-    ws.onclose = (): void => {
-      setConnectionStatus('DISCONNECTED');
-      if (reconnectCountRef.current < MAX_RECONNECTS) {
-        reconnectCountRef.current += 1;
-        setTimeout(connect, RECONNECT_DELAY);
-      }
-    };
+      ws.onmessage = (event: MessageEvent): void => {
+        if (!mountedRef.current) return;
+        try {
+          const message = JSON.parse(String(event.data)) as WsMessageType;
+          switch (message.type) {
+            case 'state_update':
+              applyStateUpdate(message.payload);
+              break;
+            case 'log_event':
+              appendLog(message.payload);
+              break;
+            case 'game_over':
+              appendLog({
+                tick: useGameStore.getState().gameState?.tick ?? 0,
+                message: message.payload.status === 'won'
+                  ? `VICTORY — Final GDP: ₿${message.payload.finalGdp.toLocaleString()}`
+                  : 'REVOLUTION — Market collapse. Simulation terminated.',
+                severity: message.payload.status === 'won' ? 'good' : 'danger',
+              });
+              break;
+            case 'policy_update':
+              // Server acknowledged policy — already synced via state_update
+              break;
+          }
+        } catch {
+          // Ignore malformed messages
+        }
+      };
 
-    ws.onerror = (): void => {
-      setConnectionStatus('ERROR');
-    };
+      ws.onclose = (): void => {
+        if (!mountedRef.current) return;
+        setConnectionStatus('disconnected');
+        wsRef.current = null;
+        scheduleReconnect();
+      };
 
-    wsRef.current = ws;
-  }, [setConnectionStatus, setGameState]);
+      ws.onerror = (): void => {
+        if (!mountedRef.current) return;
+        setConnectionStatus('error');
+      };
 
-  useEffect(() => {
-    connect();
-    return (): void => {
-      wsRef.current?.close();
-    };
+      wsRef.current = ws;
+    } catch {
+      setConnectionStatus('error');
+      scheduleReconnect();
+    }
+  }, [setConnectionStatus, applyStateUpdate, appendLog]);
+
+  /** Schedule reconnection with exponential backoff */
+  const scheduleReconnect = useCallback((): void => {
+    if (!mountedRef.current) return;
+    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+
+    reconnectTimerRef.current = setTimeout(() => {
+      connect();
+      backoffRef.current = Math.min(backoffRef.current * BACKOFF_MULTIPLIER, MAX_BACKOFF_MS);
+    }, backoffRef.current);
   }, [connect]);
 
-  const send = useCallback((message: WsMessageType): void => {
+  /** Send a raw message over WebSocket */
+  const sendMessage = useCallback((message: WsMessageType): void => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify(message));
     }
   }, []);
 
-  return { send };
+  /** Send policy update with debounce */
+  const sendPolicyDebounced = useCallback((policy: PlayerPolicy): void => {
+    if (policyTimerRef.current) clearTimeout(policyTimerRef.current);
+    policyTimerRef.current = setTimeout(() => {
+      sendMessage({ type: 'policy_update', payload: policy });
+    }, POLICY_DEBOUNCE_MS);
+  }, [sendMessage]);
+
+  // Connect on mount, cleanup on unmount
+  useEffect(() => {
+    mountedRef.current = true;
+    connect();
+
+    return (): void => {
+      mountedRef.current = false;
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+      if (policyTimerRef.current) clearTimeout(policyTimerRef.current);
+      wsRef.current?.close();
+      wsRef.current = null;
+    };
+  }, [connect]);
+
+  // Subscribe to policy changes and debounce-send
+  useEffect(() => {
+    const unsub = useGameStore.subscribe(
+      (state, prevState) => {
+        if (state.localPolicy !== prevState.localPolicy) {
+          sendPolicyDebounced(state.localPolicy);
+        }
+      },
+    );
+    return unsub;
+  }, [sendPolicyDebounced]);
+
+  return { status: connectionStatus, sendMessage };
 }

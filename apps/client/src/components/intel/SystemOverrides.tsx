@@ -3,7 +3,6 @@
  * @module components/intel/SystemOverrides
  */
 
-import { usePolicy } from '../../hooks/useGameState';
 import { useGameStore } from '../../stores/gameStore';
 
 /**
@@ -11,26 +10,19 @@ import { useGameStore } from '../../stores/gameStore';
  * @returns System overrides panel
  */
 export function SystemOverrides(): JSX.Element {
-  const policy = usePolicy();
-  const updatePolicy = useGameStore((s) => s.updatePolicy);
-  const setGameState = useGameStore((s) => s.setGameState);
-  const gameState = useGameStore((s) => s.gameState);
-  const patrolActive = policy?.patrolActive ?? false;
-  const lockdownActive = policy?.lockdownActive ?? false;
+  const setPolicy = useGameStore((s) => s.setPolicy);
+  const bailout = useGameStore((s) => s.bailout);
+  const patrolActive = useGameStore((s) => s.localPolicy.patrolActive);
+  const lockdownActive = useGameStore((s) => s.localPolicy.lockdownActive);
 
   /** Handle bailout: GDP +500 */
   const handleBailout = (): void => {
-    if (!gameState) return;
-    setGameState({
-      ...gameState,
-      gdp: gameState.gdp + 500,
-    });
-    // Log entry would be dispatched via WS in production
+    bailout();
   };
 
   /** Handle lockdown toggle */
   const handleLockdown = (): void => {
-    updatePolicy({ lockdownActive: !lockdownActive });
+    setPolicy({ lockdownActive: !lockdownActive });
   };
 
   return (
@@ -54,7 +46,7 @@ export function SystemOverrides(): JSX.Element {
       <button
         id="patrol-toggle-btn"
         type="button"
-        onClick={(): void => updatePolicy({ patrolActive: !patrolActive })}
+        onClick={(): void => setPolicy({ patrolActive: !patrolActive })}
         className="w-full flex items-center justify-between px-6 flicker-hover transition-colors"
         style={{
           height: '4rem',
